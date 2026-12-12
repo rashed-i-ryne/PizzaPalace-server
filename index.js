@@ -7,6 +7,7 @@ import { connectDB } from "./src/config/db.js";
 import { verifyToken } from "./src/middlewares/authMiddleware.js";
 import {
   createCheckoutSession,
+  verifyCheckoutSession,
   handleStripeWebhook,
 } from "./src/controllers/stripeController.js";
 import apiRoutes from "./src/routes/apiRoutes.js";
@@ -18,7 +19,8 @@ app.set("trust proxy", 1);
 
 const allowedOrigins = [
   "http://localhost:3000",
-  process.env.CLIENT_URL?.replace(/\/$/, ""),
+  "https://pizzapalace-chi.vercel.app",
+  process.env.CLIENT_URL?.trim().replace(/\/$/, ""),
 ].filter(Boolean);
 
 // 1. CORS must allow credentials for Better Auth cookies
@@ -44,15 +46,16 @@ app.all(/^\/api\/auth\/.*/, toNodeHandler(auth));
 // 4. JSON parser for all remaining REST APIs
 app.use(express.json());
 
-// 5. Stripe Checkout Session route
+// 5. Stripe Checkout & Session Verification routes
 app.post("/api/stripe/create-checkout-session", verifyToken, createCheckoutSession);
+app.get("/api/stripe/verify-session/:sessionId", verifyToken, verifyCheckoutSession);
 
 // 6. Application REST API routes
 app.use("/api", apiRoutes);
 
 // Health check
 app.get("/", (req, res) => {
-  res.json({ status: "ok", service: "App API" });
+  res.json({ status: "ok", service: "PizzaPalace API" });
 });
 
 // Global error handler
