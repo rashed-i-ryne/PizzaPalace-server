@@ -12,21 +12,25 @@ export const verifyToken = async (req, res, next) => {
     }
 
     if (session.user.isBlocked) {
-      return res.status(403).json({ message: "Forbidden: Account is blocked." });
+      return res
+        .status(403)
+        .json({ message: "Your account has been blocked by an administrator." });
     }
 
     req.user = session.user;
     req.session = session.session;
     next();
   } catch (error) {
-    return res.status(401).json({ message: "Invalid or expired session." });
+    next(error);
   }
 };
 
 export const verifyRole = (...allowedRoles) => {
   return (req, res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ message: "Forbidden: Insufficient permissions." });
+      return res
+        .status(403)
+        .json({ message: "Forbidden: Insufficient permissions." });
     }
     next();
   };

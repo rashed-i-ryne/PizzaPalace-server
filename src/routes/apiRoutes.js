@@ -13,6 +13,12 @@ import {
   getAllOrders,
   updateOrderStatus,
 } from "../controllers/orderController.js";
+import {
+  getAllUsers,
+  updateUserRole,
+  toggleUserBlock,
+  getAdminStats,
+} from "../controllers/userController.js";
 
 const router = express.Router();
 
@@ -41,6 +47,22 @@ router.patch(
   verifyToken,
   verifyRole("vendor", "admin"),
   updateOrderStatus
+);
+
+// Admin user management & analytics routes
+router.get("/admin/stats", verifyToken, verifyRole("admin"), getAdminStats);
+router.get("/admin/users", verifyToken, verifyRole("admin"), getAllUsers);
+router.patch(
+  "/admin/users/:id/role",
+  verifyToken,
+  verifyRole("admin"),
+  updateUserRole
+);
+router.patch(
+  "/admin/users/:id/block",
+  verifyToken,
+  verifyRole("admin"),
+  toggleUserBlock
 );
 
 export default router;
