@@ -1,18 +1,27 @@
 import express from "express";
 import { verifyToken, verifyRole } from "../middlewares/authMiddleware.js";
-import { getItems, createItem } from "../controllers/itemController.js";
+import {
+  getAllPizzas,
+  getPizzaById,
+  createPizza,
+  updatePizza,
+  deletePizza,
+} from "../controllers/pizzaController.js";
 
 const router = express.Router();
 
-// Public routes
-router.get("/items", getItems);
+// Public menu routes
+router.get("/pizzas", getAllPizzas);
+router.get("/pizzas/:id", getPizzaById);
 
-// Protected routes (any authenticated user)
+// Authenticated user profile route
 router.get("/me", verifyToken, (req, res) => {
   res.json({ user: req.user });
 });
 
-// Role-restricted route (vendor or admin)
-router.post("/items", verifyToken, verifyRole("vendor", "admin"), createItem);
+// Protected vendor/admin CRUD routes
+router.post("/pizzas", verifyToken, verifyRole("vendor", "admin"), createPizza);
+router.patch("/pizzas/:id", verifyToken, verifyRole("vendor", "admin"), updatePizza);
+router.delete("/pizzas/:id", verifyToken, verifyRole("vendor", "admin"), deletePizza);
 
 export default router;
