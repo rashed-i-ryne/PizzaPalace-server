@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { connectDB } from "../config/db.js";
+import { DEMO_EMAILS } from "./demoAuthController.js";
 
 const buildUserQuery = (id) => {
   if (ObjectId.isValid(id)) {
@@ -8,23 +9,28 @@ const buildUserQuery = (id) => {
   return { id };
 };
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const getAllUsers = async (req, res, next) => {
   try {
     const { db } = await connectDB();
-    const { search, role } = req.query;
+    const { search = "", role = "" } = req.query;
 
     const filter = {};
-    if (role && role !== "all") {
-      filter.role = role;
+    const normalizedRole = role.trim().toLowerCase();
+    if (normalizedRole && normalizedRole !== "all") {
+      filter.role = normalizedRole;
     }
-    if (search?.trim()) {
-      const regex = { $regex: search.trim(), $options: "i" };
+
+    const trimmedSearch = search.trim();
+    if (trimmedSearch) {
+      const regex = { $regex: escapeRegex(trimmedSearch), $options: "i" };
       filter.$or = [{ name: regex }, { email: regex }];
     }
 
     const users = await db
       .collection("user")
-      .find(filter)
+      .find(filter, { projection: { password: 0 } })
       .sort({ createdAt: -1 })
       .toArray();
 
@@ -61,6 +67,12 @@ export const updateUserRole = async (req, res, next) => {
 
     if (!existing) {
       return res.status(404).json({ message: "User not found." });
+    }
+
+    if (DEMO_EMAILS.includes(existing.email)) {
+      return res.status(403).json({
+        message: "Shared demo accounts cannot be modified or blocked.",
+      });
     }
 
     const existingId = existing._id.toString();
@@ -106,6 +118,12 @@ export const toggleUserBlock = async (req, res, next) => {
 
     if (!existing) {
       return res.status(404).json({ message: "User not found." });
+    }
+
+    if (DEMO_EMAILS.includes(existing.email)) {
+      return res.status(403).json({
+        message: "Shared demo accounts cannot be modified or blocked.",
+      });
     }
 
     const existingId = existing._id.toString();
