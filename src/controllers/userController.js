@@ -1,6 +1,11 @@
 import { ObjectId } from "mongodb";
 import { connectDB } from "../config/db.js";
-import { DEMO_EMAILS } from "./demoAuthController.js";
+
+const DEMO_EMAILS = [
+  "customer@pizzapalace.com",
+  "vendor@pizzapalace.com",
+  "admin@pizzapalace.com",
+];
 
 const buildUserQuery = (id) => {
   if (ObjectId.isValid(id)) {
